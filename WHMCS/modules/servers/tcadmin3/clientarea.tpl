@@ -24,6 +24,7 @@
 <script>
     let actionStartTime = null;
     const killTimeout = null;
+    let canKill = true;
 
     function updateStatus() {
         jQuery.post('clientarea.php?action=productdetails', {
@@ -31,6 +32,9 @@
             ajaxAction: 'getStatus'
         }, function(data) {
             if (data.success) {
+                // Hosted services cannot be killed; the module reports it with the status.
+                canKill = data.canKill !== false;
+
                 let statusText = data.status;
                 let statusLower = statusText.toLowerCase();
 
@@ -61,7 +65,7 @@
     }
 
     function checkKillButton() {
-        if (actionStartTime && (new Date().getTime() - actionStartTime) > 30000) {
+        if (canKill && actionStartTime && (new Date().getTime() - actionStartTime) > 30000) {
             jQuery('.action-btn[data-action="Kill"]').show();
         }
     }

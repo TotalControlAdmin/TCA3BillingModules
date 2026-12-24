@@ -30,16 +30,16 @@ function tcadmin3_ConfigOptions($params): array
         'LocationType' => [
             'FriendlyName' => 'Location Type',
             'Type' => 'dropdown',
-            'Options' => 'Region,Datacenter,Server,Virtual Server',
+            'Options' => 'Region,Datacenter,Server,Virtual Server,Host Service',
             'Default' => 'Datacenter',
-            'Description' => 'How Location ID is interpreted. Region and Datacenter let TCAdmin auto-select a server in that location; Server and Virtual Server pin the service to an exact target. The module sends only the one target you select.',
+            'Description' => 'How Location ID is interpreted. Region and Datacenter let TCAdmin auto-select a server in that location; Server and Virtual Server pin the service to an exact target; Host Service creates a hosted service inside that host service. The module sends only the one target you select.',
             'SimpleMode' => true
         ],
         'LocationID' => [
             'FriendlyName' => 'Location ID',
             'Type' => 'text',
             'Size' => '25',
-            'Description' => 'Numeric TCAdmin ID of the location target selected in Location Type (the region, datacenter, server, or virtual server ID). May also map to a Custom Field / Configurable Option.',
+            'Description' => 'Numeric TCAdmin ID of the location target selected in Location Type (the region, datacenter, server, virtual server, or host service ID). May also map to a Custom Field / Configurable Option.',
             'Loader' => 'tcadmin3_LoadCustomFieldsAndConfigOptions',
             'SimpleMode' => true
         ],

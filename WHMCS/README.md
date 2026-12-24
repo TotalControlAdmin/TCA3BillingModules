@@ -71,8 +71,8 @@ Edit your product → **Module Settings** tab:
 
 | Field | What it does |
 |-------|--------------|
-| **Location Type** | How the server is chosen: **Region** or **Datacenter** lets TCAdmin auto-pick a server in that location; **Server** or **Virtual Server** pins the service to a specific one. |
-| **Location ID** | The numeric ID of the region / datacenter / server / virtual server selected above (find it in the TCAdmin admin panel). Required. |
+| **Location Type** | How the server is chosen: **Region** or **Datacenter** lets TCAdmin auto-pick a server in that location; **Server** or **Virtual Server** pins the service to a specific one; **Host Service** creates a hosted service inside a host service — see [Hosted services](#hosted-services). |
+| **Location ID** | The numeric ID of the region / datacenter / server / virtual server / host service selected above (find it in the TCAdmin admin panel). Required. |
 | **Game ID** | The game to install — pick from the dropdown. |
 | **Config File** | Advanced, optional. Extra settings not covered by these fields. Leave as `default.php` unless you need it — see [Advanced](#advanced-configuration-file). |
 | **Slots** | Number of player slots. |
@@ -84,6 +84,23 @@ Edit your product → **Module Settings** tab:
 > **Tip:** any field can use a fixed value, or pull from the order with `CustomField:FieldName`
 > or `ConfigOption:OptionName` — handy for letting customers pick their location or slots at
 > checkout.
+
+### Hosted services
+
+A *hosted service* lives inside another service, its *host* — for example a TeamSpeak 3 virtual
+server inside a TeamSpeak 3 master. Requires **TCAdmin 3.23 or later**. To sell one:
+
+1. **Game ID:** the hosted game (the one whose hosting role is *Hosted by another service*).
+2. **Location Type:** `Host Service`.
+3. **Location ID:** the service ID of the host it is created in.
+
+The order fails with TCAdmin's own message when the host is not running, has reached its
+*Max hosted services* limit, or does not accept that game. TCAdmin does not pick a host for you:
+each product points at one host, so change **Location ID** when that host fills up — or map it to
+a `ConfigOption:` / `CustomField:` to choose the host per order.
+
+Suspend, unsuspend, terminate, change package, one-click login and Start / Stop / Restart work as
+for any other service. **Force-Kill** is not offered: a hosted service has no process of its own.
 
 ### Usernames
 
@@ -172,7 +189,8 @@ Steps 2–4: add the server, put it in a group, and select that group on the pro
 API isn't on 443) and that the Access Hash is a valid API key.
 
 **Create fails / "Module Create Failed"** — Make sure **Location Type** and **Location ID** point
-to a real target, and set **Slots** if the game needs it. If you scoped the API key down, confirm
+to a real target, and set **Slots** if the game needs it. A hosted game needs **Location Type**
+`Host Service` — any other type fails with *"… can only be created inside a host service."* If you scoped the API key down, confirm
 it has the permissions listed above — a missing one returns a permission error.
 
 **Login button shows an error** — The API key needs the **`Sso.Create`** permission and must be

@@ -250,6 +250,8 @@ class Handler
             return [
                 'success' => true,
                 'status' => $service->status ?? 'Unknown',
+                // A hosted service has no process of its own, so TCAdmin refuses Kill for it.
+                'canKill' => !$this->isHostedService($service),
             ];
         } catch (Exception $e) {
             return ['success' => false, 'error' => $e->getMessage()];
@@ -268,6 +270,9 @@ class Handler
 
         try {
             $service = $this->getServiceByBillingId();
+            if ($action === 'Kill' && $this->isHostedService($service)) {
+                return ['success' => false, 'error' => 'Force Kill is not available for a hosted service.'];
+            }
             $this->api->request('POST', "Service/$service->serviceId/$action", [], "Service$action");
             return ['success' => true];
         } catch (Exception|GuzzleException) {
@@ -324,6 +329,15 @@ class Handler
         }
 
         return $response->data[0];
+    }
+
+    /**
+     * Whether a Service/Search row is a hosted service (it lives inside a host service).
+     * TCAdmin versions without hosted services omit the field.
+     */
+    protected function isHostedService(object $service): bool
+    {
+        return !empty($service->hostServiceId);
     }
 
     /**
@@ -409,8 +423,9 @@ class Handler
 
     /**
      * Set the single location field the API requires: regionId/datacenterId (auto-select a
-     * server) or serverId/virtualServerId (pin one). The target type comes from Location Type
-     * (configoption1); a bare ID with no type maps to datacenterId.
+     * server), serverId/virtualServerId (pin one) or hostServiceId (create a hosted service
+     * inside that host service). The target type comes from Location Type (configoption1); a
+     * bare ID with no type maps to datacenterId.
      */
     protected function applyLocation(array &$apivalues): void
     {
@@ -423,6 +438,7 @@ class Handler
             'server' => 'serverId',
             'region' => 'regionId',
             'virtual server', 'virtualserver' => 'virtualServerId',
+            'host service', 'hostservice' => 'hostServiceId',
             default => 'datacenterId',
         };
 
